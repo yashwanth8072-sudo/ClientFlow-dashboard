@@ -1,0 +1,390 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum EnquirySource {
+  WEBSITE
+  REFERRAL
+  LINKEDIN
+  COLD_OUTREACH
+  EVENT
+  OTHER
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  PROPOSAL_SENT
+  CONVERTED
+  LOST
+}
+
+enum FollowUpChannel {
+  CALL
+  EMAIL
+  MEETING
+  WHATSAPP
+  VIDEO_CALL
+  OTHER
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  UNDER_REVIEW
+  COMPLETED
+  ON_HOLD
+}
+
+enum ProjectPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum DocumentCategory {
+  PROPOSAL
+  CONTRACT
+  DESIGN
+  SPECIFICATION
+  DELIVERABLE
+  REFERENCE
+  OTHER
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+}
+
+// -----------------------------------------------------------------------------
+// SaaS Workspace & Users
+// -----------------------------------------------------------------------------
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  website   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users             User[]
+  serviceCategories ServiceCategory[]
+  clients           Client[]
+  enquiries         Enquiry[]
+  followUps         FollowUp[]
+  projects          Project[]
+  documents         Document[]
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name           String
+  email          String    @unique
+  passwordHash   String
+  role           UserRole  @default(STAFF)
+  jobTitle       String?
+  avatarInitials String
+  isActive       Boolean   @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  assignedEnquiries Enquiry[]  @relation("EnquiryAssignee")
+  ownedProjects     Project[]  @relation("ProjectOwner")
+  assignedTasks     Task[]     @relation("TaskAssignee")
+  followUps         FollowUp[] @relation("FollowUpCreator")
+  uploadedDocuments Document[] @relation("DocumentUploader")
+
+  @@index([organizationId])
+}
+
+// -----------------------------------------------------------------------------
+// Service Categories (seeded from BASIXERA TECH 4 core services)
+// -----------------------------------------------------------------------------
+
+model ServiceCategory {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name        String
+  slug        String
+  description String?
+  colorHex    String   @default("#16A34A")
+  icon        String   @default("globe")
+  isDefault   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  clients   ClientService[]
+  enquiries EnquiryService[]
+  projects  Project[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+// -----------------------------------------------------------------------------
+// Module 1: Client Management (soft-archive supported)
+// -----------------------------------------------------------------------------
+
+model Client {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  companyName         String
+  contactName         String
+  email               String
+  phone               String?
+  website             String?
+  industry            String?
+  address             String?
+  serviceRequirements String?
+  notes               String?
+  isArchived          Boolean   @default(false)
+  archivedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  services           ClientService[]
+  convertedEnquiries Enquiry[]       @relation("ConvertedClient")
+  followUps          FollowUp[]
+  projects           Project[]
+  documents          Document[]
+
+  @@index([organizationId, isArchived])
+  @@index([organizationId, companyName])
+}
+
+model ClientService {
+  clientId          String
+  serviceCategoryId String
+  client            Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  serviceCategory   ServiceCategory @relation(fields: [serviceCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([clientId, serviceCategoryId])
+}
+
+// -----------------------------------------------------------------------------
+// Module 2: Enquiry Management
+// -----------------------------------------------------------------------------
+
+model Enquiry {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  enquiryCode       String
+  title             String
+  companyName       String
+  contactName       String
+  email             String
+  phone             String?
+  website           String?
+  source            EnquirySource @default(WEBSITE)
+  status            EnquiryStatus @default(NEW)
+  enquiryDate       DateTime      @default(now())
+  estimatedValue    Decimal?      @db.Decimal(12, 2)
+  description       String?
+  convertedClientId String?
+  convertedClient   Client?       @relation("ConvertedClient", fields: [convertedClientId], references: [id], onDelete: SetNull)
+  assignedToId      String?
+  assignedTo        User?         @relation("EnquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  requestedServices EnquiryService[]
+  followUps         FollowUp[]
+
+  @@unique([organizationId, enquiryCode])
+  @@index([organizationId, status])
+  @@index([organizationId, enquiryDate])
+}
+
+model EnquiryService {
+  enquiryId         String
+  serviceCategoryId String
+  enquiry           Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  serviceCategory   ServiceCategory @relation(fields: [serviceCategoryId], references: [id], onDelete: Cascade)
+
+  @@id([enquiryId, serviceCategoryId])
+}
+
+// -----------------------------------------------------------------------------
+// Module 3: Follow-up Records (tied to Enquiry and/or Client)
+// -----------------------------------------------------------------------------
+
+model FollowUp {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  clientId    String?
+  client      Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  enquiryId   String?
+  enquiry     Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  createdById String
+  createdBy   User     @relation("FollowUpCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  channel         FollowUpChannel @default(CALL)
+  followUpDate    DateTime        @default(now())
+  nextActionDate  DateTime?
+  discussionNotes String
+  nextAction      String?
+  isCompleted     Boolean         @default(false)
+  completedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([organizationId, nextActionDate])
+  @@index([organizationId, isCompleted])
+  @@index([clientId])
+  @@index([enquiryId])
+}
+
+// -----------------------------------------------------------------------------
+// Modules 4 & 5: Projects & Status Tracking
+// -----------------------------------------------------------------------------
+
+model Project {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  projectCode       String
+  title             String
+  scope             String
+  description       String?
+  clientId          String
+  client            Client          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  serviceCategoryId String
+  serviceCategory   ServiceCategory @relation(fields: [serviceCategoryId], references: [id], onDelete: Restrict)
+  ownerId           String?
+  owner             User?           @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  startDate       DateTime
+  deadline        DateTime
+  completedAt     DateTime?
+  priority        ProjectPriority @default(MEDIUM)
+  status          ProjectStatus   @default(PLANNING)
+  budget          Decimal?        @db.Decimal(12, 2)
+  progressPercent Int             @default(0)
+  sourceEnquiryId String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  milestones Milestone[]
+  tasks      Task[]
+  documents  Document[]
+
+  @@unique([organizationId, projectCode])
+  @@index([organizationId, status])
+  @@index([organizationId, deadline])
+  @@index([clientId])
+  @@index([serviceCategoryId])
+}
+
+// -----------------------------------------------------------------------------
+// Module 6: Milestones & Tasks
+// -----------------------------------------------------------------------------
+
+model Milestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  dueDate     DateTime
+  status      MilestoneStatus @default(PENDING)
+  sortOrder   Int             @default(0)
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  tasks Task[]
+
+  @@index([projectId, dueDate])
+}
+
+model Task {
+  id          String          @id @default(cuid())
+  projectId   String
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestoneId String?
+  milestone   Milestone?      @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  assigneeId  String?
+  assignee    User?           @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  dueDate     DateTime?
+  priority    ProjectPriority @default(MEDIUM)
+  isCompleted Boolean         @default(false)
+  completedAt DateTime?
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([projectId, isCompleted])
+  @@index([dueDate])
+}
+
+// -----------------------------------------------------------------------------
+// Module 7: Document Management (metadata + object storage pointer)
+// -----------------------------------------------------------------------------
+
+model Document {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  projectId    String?
+  project      Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  clientId     String?
+  client       Client?  @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  uploadedById String
+  uploadedBy   User     @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  title           String
+  originalName    String
+  storageKey      String
+  storageUrl      String
+  storageProvider StorageProvider  @default(LOCAL)
+  mimeType        String
+  sizeBytes       Int
+  category        DocumentCategory @default(REFERENCE)
+  notes           String?
+  uploadedAt      DateTime         @default(now())
+
+  @@index([organizationId, category])
+  @@index([projectId])
+  @@index([clientId])
+}

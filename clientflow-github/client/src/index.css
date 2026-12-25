@@ -1,0 +1,439 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-shell: var(--shell);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-faint: var(--faint);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+}
+
+:root {
+  --canvas: #eaeaea;
+  --shell: #f4f4f4;
+  --surface: #ffffff;
+  --muted: #f5f5f5;
+  --line: #eaeaea;
+  --ink: #141414;
+  --sub: #666666;
+  --faint: #9a9a9a;
+  --inverse: #181818;
+  --on-inverse: #ffffff;
+  --brand-500: #16a34a;
+  --brand-600: #15803d;
+  --brand-soft: #dcfce7;
+  --hatch-bg: #dcfce7;
+  --success: #16994b;
+  --danger: #dc3c42;
+  --warning: #cf8a05;
+  --info: #0284c7;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #060606;
+  --shell: #0d0d0d;
+  --surface: #171717;
+  --muted: #202020;
+  --line: #282828;
+  --ink: #f5f5f5;
+  --sub: #a0a0a0;
+  --faint: #707070;
+  --inverse: #f6f6f6;
+  --on-inverse: #121212;
+  --brand-500: #22c55e;
+  --brand-600: #16a34a;
+  --brand-soft: #0f2d19;
+  --hatch-bg: #0f2d19;
+  --success: #4acd7a;
+  --danger: #ff6b6b;
+  --warning: #fac440;
+  --info: #38bdf8;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Crisp custom-chevron selects across Chromium/Linux without native double arrow */
+select.cf-select-clean {
+  display: block;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  align-content: center;
+}
+
+select.cf-select-clean::picker-icon {
+  display: none;
+}
+
+select.cf-select-clean::-ms-expand {
+  display: none;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.h-display {
+  letter-spacing: -0.028em;
+}
+
+/* Finexy core elevation & hairline cards (tonal depth, no heavy shadows) */
+.card {
+  background-color: var(--surface);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.inset {
+  background-color: var(--muted);
+  border-radius: 16px;
+}
+
+/* ============================================================================
+   Unique per-box gradient surfaces (zero shared stretched photo across boxes)
+   ============================================================================ */
+
+/* Box 1: Overview "Active Projects" hero tile — uses the user's attached picture */
+.hero-image-card {
+  background-color: #06210c;
+  background-image: linear-gradient(
+      140deg,
+      rgba(4, 34, 10, 0.14) 0%,
+      rgba(0, 0, 0, 0.34) 100%
+    ),
+    url("/hero-green-gradient.jpg");
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 14px 30px -12px rgba(10, 120, 35, 0.48),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Box 2: Priority Projects spotlight card #2 — unique jade/teal radial mesh */
+.gradient-box-spotlight {
+  background-color: #071915;
+  background-image: radial-gradient(
+      circle at 86% 84%,
+      rgba(22, 197, 118, 0.72) 0%,
+      rgba(15, 118, 110, 0.42) 38%,
+      rgba(7, 25, 21, 0) 72%
+    ),
+    radial-gradient(
+      circle at 12% 14%,
+      rgba(16, 108, 62, 0.62) 0%,
+      rgba(6, 20, 16, 0) 58%
+    ),
+    linear-gradient(155deg, #0b261e 0%, #061411 65%, #040908 100%);
+  box-shadow: 0 14px 28px -12px rgba(13, 148, 104, 0.42),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* Box 3: Project Detail "Completion" tile — unique diagonal moss/emerald aurora */
+.gradient-box-completion {
+  background-color: #0a1f0f;
+  background-image: radial-gradient(
+      ellipse at 90% 10%,
+      rgba(52, 211, 104, 0.58) 0%,
+      rgba(21, 128, 61, 0.36) 44%,
+      rgba(10, 31, 15, 0) 78%
+    ),
+    radial-gradient(
+      circle at 18% 92%,
+      rgba(13, 82, 54, 0.55) 0%,
+      rgba(6, 18, 12, 0) 60%
+    ),
+    linear-gradient(210deg, #0f3a1c 0%, #081c0f 58%, #040b07 100%);
+  box-shadow: 0 12px 24px -10px rgba(22, 163, 74, 0.38),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Box 4: Login Page Left Showcase — unique animated multi-bloom cypress & emerald mesh */
+.gradient-box-login {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: #072814;
+  background-image: linear-gradient(
+    145deg,
+    #0e4f28 0%,
+    #082f19 42%,
+    #0d4436 74%,
+    #062013 100%
+  );
+  background-size: 180% 180%;
+  animation: loginBaseShift 9s ease-in-out infinite;
+  box-shadow: 0 22px 46px -18px rgba(16, 148, 66, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+@keyframes loginBaseShift {
+  0% {
+    background-position: 0% 25%;
+  }
+  50% {
+    background-position: 100% 75%;
+  }
+  100% {
+    background-position: 0% 25%;
+  }
+}
+
+.login-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(48px);
+  will-change: transform, opacity;
+  z-index: 0;
+}
+
+.login-orb-1 {
+  top: -22%;
+  left: -18%;
+  width: 96%;
+  height: 86%;
+  background: radial-gradient(
+    circle,
+    rgba(38, 214, 102, 0.85) 0%,
+    rgba(22, 163, 74, 0.56) 44%,
+    rgba(13, 102, 48, 0.22) 68%,
+    transparent 84%
+  );
+  animation: orbDriftOne 7s ease-in-out infinite;
+}
+
+.login-orb-2 {
+  right: -20%;
+  bottom: -24%;
+  width: 94%;
+  height: 82%;
+  background: radial-gradient(
+    circle,
+    rgba(24, 196, 138, 0.72) 0%,
+    rgba(16, 132, 96, 0.46) 46%,
+    rgba(9, 76, 56, 0.18) 70%,
+    transparent 85%
+  );
+  animation: orbDriftTwo 9s ease-in-out infinite;
+}
+
+.login-orb-3 {
+  top: 16%;
+  left: 10%;
+  width: 78%;
+  height: 68%;
+  background: radial-gradient(
+    circle,
+    rgba(74, 222, 128, 0.48) 0%,
+    rgba(22, 163, 74, 0.28) 50%,
+    transparent 78%
+  );
+  animation: orbDriftThree 11s ease-in-out infinite;
+}
+
+@keyframes orbDriftOne {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+    opacity: 0.92;
+  }
+  33% {
+    transform: translate3d(26%, 18%, 0) scale(1.14);
+    opacity: 1;
+  }
+  66% {
+    transform: translate3d(10%, 36%, 0) scale(0.95);
+    opacity: 0.78;
+  }
+}
+
+@keyframes orbDriftTwo {
+  0%,
+  100% {
+    transform: translate3d(0%, 0%, 0) scale(1.04);
+    opacity: 0.88;
+  }
+  40% {
+    transform: translate3d(-28%, -20%, 0) scale(1.16);
+    opacity: 1;
+  }
+  75% {
+    transform: translate3d(-12%, -38%, 0) scale(0.94);
+    opacity: 0.76;
+  }
+}
+
+@keyframes orbDriftThree {
+  0%,
+  100% {
+    transform: translate3d(-10%, 6%, 0) scale(0.92);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(22%, -20%, 0) scale(1.2);
+    opacity: 0.95;
+  }
+}
+
+/* Box 5: Compact avatar circle — distinct jade jewel tone */
+.brand-mark-bg {
+  background-color: #0a3c15;
+  background-image: linear-gradient(135deg, #22c55e 0%, #15803d 52%, #064e3b 100%);
+}
+
+/* Spotlight card dark charcoal */
+.spotlight-dark-card {
+  background: linear-gradient(135deg, #2a2824 0%, #171614 55%, #0c0c0b 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.hatch-track {
+  background-color: var(--muted);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--line) 0 2px,
+    transparent 2px 7px
+  );
+}
+
+/* ============================================================================
+   macOS Dock-style sidebar icon jump & spring pop animations
+   ============================================================================ */
+@keyframes dockJumpRight {
+  0% {
+    transform: translateX(0) scale(1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  42% {
+    transform: translateX(15px) scale(1.2);
+    box-shadow: 0 20px 38px -8px rgba(0, 0, 0, 0.4),
+      0 8px 16px -4px rgba(0, 0, 0, 0.18);
+  }
+  72% {
+    transform: translateX(6px) scale(1.04);
+    box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.28);
+  }
+  100% {
+    transform: translateX(8px) scale(1.06);
+    box-shadow: 0 14px 26px -6px rgba(0, 0, 0, 0.32),
+      0 5px 12px -3px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.dock-jump-active {
+  animation: dockJumpRight 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dockLabelPop {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-6px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0) scale(1);
+  }
+}
+
+.dock-label-pop {
+  animation: dockLabelPop 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Thin horizontal scrollbar for spotlight carousel & wide tables */
+.clean-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.clean-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.clean-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--line);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Printable PDF report mode */
+@media print {
+  @page {
+    size: landscape;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #d4d4d4 !important;
+    border-radius: 10px !important;
+    break-inside: avoid;
+  }
+  .shell-outer {
+    padding: 0 !important;
+    background: #ffffff !important;
+    border-radius: 0 !important;
+  }
+}
+.print-only {
+  display: none;
+}
