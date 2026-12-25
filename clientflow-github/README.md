@@ -1,6 +1,19 @@
-# ClientFlow — BASIXERA TECH
+<p align="center">
+  <img src="docs/previews/app-icon-cf.jpg" alt="ClientFlow CF Logo" width="88" style="border-radius: 20px;" />
+</p>
 
-**ClientFlow** is a centralised full-stack web application built for **BASIXERA TECH** to unify client relationships, incoming enquiries, structured follow-ups, projects, milestones & tasks, documents, live KPI dashboards, and exportable reports.
+<h1 align="center">ClientFlow — BASIXERA TECH</h1>
+
+<p align="center">
+  Centralised full-stack platform for managing clients, enquiries, follow-ups, projects, milestones, documents, live KPI dashboards, and exportable reports.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18-16A34A?style=flat-square&logo=react&logoColor=white" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-5.7-15803D?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Node.js-Express-181818?style=flat-square&logo=node.js&logoColor=white" alt="Node.js Express" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Prisma-0F766E?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL Prisma" />
+</p>
 
 > **Lifecycle covered end-to-end:**
 > `New Enquiry → Follow-ups & Discussions → One-Click Convert to Client & Project → Milestones, Tasks & Documents → Progress Tracking → Final Delivery & Reporting`
@@ -13,17 +26,19 @@ Designed to operate immediately as an internal tool for authorised BASIXERA TECH
 
 | Secure Login | Live Dashboard |
 | :---: | :---: |
-| ![Authorised Workspace Login](docs/previews/01-login.png) | ![Live Command Dashboard](docs/previews/02-overview-dashboard.png) |
+| <img src="docs/previews/01-login.png" alt="Authorised Workspace Login" width="100%" /> | <img src="docs/previews/02-overview-dashboard.png" alt="Live Command Dashboard" width="100%" /> |
 
 | Enquiries & Conversion | Client 360° Profiles |
 | :---: | :---: |
-| ![Enquiries Pipeline](docs/previews/03-enquiries-pipeline.png) | ![Client 360 Drawer](docs/previews/04-clients-360.png) |
+| <img src="docs/previews/03-enquiries-pipeline.png" alt="Enquiries Pipeline" width="100%" /> | <img src="docs/previews/04-clients-360.png" alt="Client 360 Drawer" width="100%" /> |
 
 | Projects Kanban Board | Milestones & Documents |
 | :---: | :---: |
-| ![Projects Kanban](docs/previews/05-projects-board.png) | ![Milestones and Documents](docs/previews/06-milestones-documents.png) |
+| <img src="docs/previews/05-projects-board.png" alt="Projects Kanban" width="100%" /> | <img src="docs/previews/06-milestones-documents.png" alt="Milestones and Documents" width="100%" /> |
 
-![Reports & CSV/PDF Export](docs/previews/07-reports-exports.png)
+<p align="center">
+  <img src="docs/previews/07-reports-exports.png" alt="Reports & CSV/PDF Export" width="82%" />
+</p>
 
 ---
 
